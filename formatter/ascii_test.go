@@ -16,6 +16,30 @@ var _ = Describe("Ascii", func() {
 			a, b map[string]interface{}
 		)
 
+		It("prints the same text changes after a delta round trip", func() {
+			before := "a long enough string to generate a text patch: 0.1"
+			after := "a long enough string to generate a text patch: 0.2"
+			a = map[string]interface{}{"data": map[string]interface{}{"version": before}}
+			b = map[string]interface{}{"data": map[string]interface{}{"version": after}}
+
+			change := diff.New().CompareObjects(a, b)
+			encoded, err := NewDeltaFormatter().Format(change)
+			Expect(err).NotTo(HaveOccurred())
+			decoded, err := diff.NewUnmarshaller().UnmarshalString(encoded)
+			Expect(err).NotTo(HaveOccurred())
+
+			f := NewAsciiFormatter(a, AsciiFormatterDefaultConfig)
+			expected, err := f.Format(change)
+			Expect(err).NotTo(HaveOccurred())
+			actual, err := f.Format(decoded)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(actual).To(Equal(expected))
+			Expect(a["data"].(map[string]interface{})["version"]).To(Equal(before))
+			patch := decoded.Deltas()[0].(*diff.Object).Deltas[0].(*diff.TextDiff)
+			Expect(patch.OldValue).To(BeNil())
+			Expect(patch.NewValue).To(BeNil())
+		})
+
 		It("Prints the given diff", func() {
 			a = LoadFixture("../FIXTURES/base.json")
 			b = LoadFixture("../FIXTURES/base_changed.json")

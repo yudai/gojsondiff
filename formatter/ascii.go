@@ -181,9 +181,16 @@ func (f *AsciiFormatter) processItem(value interface{}, deltas []diff.Delta, pos
 			case *diff.TextDiff:
 				savedSize := f.size[len(f.size)-1]
 				d := matchedDelta.(*diff.TextDiff)
-				f.printRecursive(positionStr, d.OldValue, AsciiDeleted)
+				oldValue, newValue := d.OldValue, d.NewValue
+				// Serialized text deltas contain only the patch, without either string.
+				if original, ok := value.(string); ok && oldValue == nil && newValue == nil {
+					if patched, err := d.ApplyToString(original); err == nil {
+						oldValue, newValue = original, patched
+					}
+				}
+				f.printRecursive(positionStr, oldValue, AsciiDeleted)
 				f.size[len(f.size)-1] = savedSize
-				f.printRecursive(positionStr, d.NewValue, AsciiAdded)
+				f.printRecursive(positionStr, newValue, AsciiAdded)
 
 			case *diff.Deleted:
 				d := matchedDelta.(*diff.Deleted)
