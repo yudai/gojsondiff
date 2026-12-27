@@ -341,15 +341,24 @@ func (d *TextDiff) patch() error {
 	if d.OldValue == nil {
 		return errors.New("Old Value is not set")
 	}
-	patcher := dmp.New()
-	patched, successes := patcher.PatchApply(d.Diff, d.OldValue.(string))
-	for _, success := range successes {
-		if !success {
-			return errors.New("Failed to apply a patch")
-		}
+	patched, err := d.ApplyToString(d.OldValue.(string))
+	if err != nil {
+		return err
 	}
 	d.NewValue = patched
 	return nil
+}
+
+// ApplyToString applies the text patches without modifying the delta.
+func (d *TextDiff) ApplyToString(old string) (string, error) {
+	patcher := dmp.New()
+	patched, successes := patcher.PatchApply(d.Diff, old)
+	for _, success := range successes {
+		if !success {
+			return "", errors.New("Failed to apply a patch")
+		}
+	}
+	return patched, nil
 }
 
 func (d *TextDiff) DiffString() string {
