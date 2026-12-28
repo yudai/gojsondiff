@@ -6,16 +6,12 @@ import (
 	. "github.com/onsi/ginkgo"
 	. "github.com/onsi/gomega"
 	. "github.com/yudai/gojsondiff/tests"
-
-	"encoding/json"
-	"fmt"
-	"github.com/yudai/pp"
 )
 
 var _ = Describe("Gojsondiff", func() {
 	Describe("Unmarshaller", func() {
 		Describe("CompareObjects", func() {
-			It("", func() {
+			It("applies additions and deletions from the JSON delta", func() {
 				um := NewUnmarshaller()
 				diff, err := um.UnmarshalString(`
 {
@@ -102,14 +98,12 @@ var _ = Describe("Gojsondiff", func() {
 }
 `)
 				Expect(err).To(BeNil())
-				pp.Print(diff)
 
 				a := LoadFixture("FIXTURES/jsondiffpatch.json")
 				differ := New()
 				differ.ApplyPatch(a, diff)
-				pp.Println(a)
-				result, _ := json.Marshal(a)
-				fmt.Println(string(result))
+				Expect(a).To(HaveKeyWithValue("spanishName", "Sudamérica"))
+				Expect(a).NotTo(HaveKey("surface"))
 			})
 		})
 	})
