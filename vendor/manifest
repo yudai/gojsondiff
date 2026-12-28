@@ -59,14 +59,6 @@
 			"notests": true
 		},
 		{
-			"importpath": "github.com/yudai/pp",
-			"repository": "https://github.com/yudai/pp",
-			"vcs": "git",
-			"revision": "be8315415630515a106fd60e6c73e81737218851",
-			"branch": "HEAD",
-			"notests": true
-		},
-		{
 			"importpath": "golang.org/x/sys/unix",
 			"repository": "https://go.googlesource.com/sys",
 			"vcs": "git",
